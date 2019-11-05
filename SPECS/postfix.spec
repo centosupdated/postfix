@@ -48,7 +48,7 @@
 Name: postfix
 Summary: Postfix Mail Transport Agent
 Version: 3.3.1
-Release: 8%{?dist}
+Release: 9%{?dist}
 Epoch: 2
 Group: System Environment/Daemons
 URL: http://www.postfix.org
@@ -715,6 +715,10 @@ exit 0
 %endif
 
 %changelog
+* Tue Aug  6 2019 Jaroslav Škarvada <jskarvad@redhat.com> - 2:3.3.1-9
+- Release bump and rebuild for relengs to be able to ship postfix-ldap
+  Resolves: rhbz#1686721
+
 * Tue Dec  4 2018 Jaroslav Škarvada <jskarvad@redhat.com> - 2:3.3.1-8
 - Fixed posttls-finger to work with unix domains
   Resolves: rhbz#1602663
