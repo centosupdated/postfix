@@ -41,7 +41,7 @@
 Name: postfix
 Summary: Postfix Mail Transport Agent
 Version: 2.10.1
-Release: 7%{?dist}
+Release: 9%{?dist}
 Epoch: 2
 Group: System Environment/Daemons
 URL: http://www.postfix.org
@@ -86,6 +86,7 @@ Patch9: pflogsumm-1.1.3-datecalc.patch
 Patch10: postfix-2.10.1-haproxy-tls-fix.patch
 Patch11: postfix-2.10.1-canonical-maps-doc-fix.patch
 Patch12: postfix-2.10.1-kernel-4-fix.patch
+Patch13: postfix-2.10.1-timestamps.patch
 
 # Optional patches - set the appropriate environment variables to include
 #		     them when building the package/spec file
@@ -157,6 +158,7 @@ popd
 %patch10 -p1 -b .haproxy-tls-fix
 %patch11 -p1 -b .canonical-maps-doc-fix
 %patch12 -p1 -b .kernel-4-fix
+%patch13 -p1 -b .timestamps
 
 for f in README_FILES/TLS_{LEGACY_,}README TLS_ACKNOWLEDGEMENTS; do
 	iconv -f iso8859-1 -t utf8 -o ${f}{_,} &&
@@ -172,7 +174,7 @@ CCARGS="${CCARGS} -fsigned-char"
 %endif
 
 %if %{with ldap}
-  CCARGS="${CCARGS} -DHAS_LDAP -DLDAP_DEPRECATED=1"
+  CCARGS="${CCARGS} -DHAS_LDAP -DLDAP_DEPRECATED=1 %{?with_sasl:-DUSE_LDAP_SASL}"
   AUXLIBS="${AUXLIBS} -lldap -llber"
 %endif
 %if %{with pcre}
@@ -214,7 +216,7 @@ AUXLIBS="${AUXLIBS} %{?harden:%{harden}}"
 make -f Makefile.init makefiles CCARGS="${CCARGS}" AUXLIBS="${AUXLIBS}" \
   DEBUG="" OPT="$RPM_OPT_FLAGS -fno-strict-aliasing -Wno-comment"
 
-make %{?_smp_mflags} 
+make %{?_smp_mflags}
 
 %install
 rm -rf $RPM_BUILD_ROOT
@@ -243,7 +245,7 @@ sh postfix-install -non-interactive \
        setgid_group=%{maildrop_group} \
        manpage_directory=%{_mandir} \
        sample_directory=%{postfix_sample_dir} \
-       readme_directory=%{postfix_readme_dir} || exit 1
+       readme_directory=%{postfix_readme_dir} -keep-build-mtime || exit 1
 
 # This installs into the /etc/rc.d/init.d directory
 mkdir -p $RPM_BUILD_ROOT%{_initrddir}
@@ -534,6 +536,14 @@ rm -rf $RPM_BUILD_ROOT
 %endif
 
 %changelog
+* Mon Jul 29 2019 Jaroslav Škarvada <jskarvad@redhat.com> - 2:2.10.1-9
+- Compiled with USE_LDAP_SASL if both "ldap" and "sasl" options are enabled
+  Resolves: rhbz#1733938
+
+* Wed Jul 24 2019 Jaroslav Škarvada <jskarvad@redhat.com> - 2:2.10.1-8
+- Preserve timestamps of files during installation
+  Resolves: rhbz#1307081
+
 * Mon May  7 2018 Jaroslav Škarvada <jskarvad@redhat.com> - 2:2.10.1-7
 - Fixed haproxy with TLS
   Resolves: rhbz#1370455
