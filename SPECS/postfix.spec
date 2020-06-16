@@ -1,5 +1,5 @@
 %bcond_without mysql
-%bcond_with pgsql
+%bcond_without pgsql
 %bcond_without ldap
 %bcond_without pcre
 %bcond_without sasl
@@ -41,7 +41,7 @@
 Name: postfix
 Summary: Postfix Mail Transport Agent
 Version: 2.10.1
-Release: 9%{?dist}
+Release: 9.0.1%{?dist}
 Epoch: 2
 Group: System Environment/Daemons
 URL: http://www.postfix.org
