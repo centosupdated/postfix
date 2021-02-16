@@ -48,7 +48,7 @@
 Name: postfix
 Summary: Postfix Mail Transport Agent
 Version: 3.3.1
-Release: 12%{?dist}
+Release: 12%{?dist}.1
 Epoch: 2
 Group: System Environment/Daemons
 URL: http://www.postfix.org
@@ -96,6 +96,7 @@ Patch9: pflogsumm-1.1.5-datecalc.patch
 Patch10: pflogsumm-1.1.5-ipv6-warnings-fix.patch
 # rhbz#1723950, included upstream
 Patch11: postfix-3.3.1-ref-search-fix.patch
+Patch12: postfix-3.3.1-tlsv13.patch
 
 # Optional patches - set the appropriate environment variables to include
 #                    them when building the package/spec file
@@ -221,6 +222,7 @@ pushd pflogsumm-%{pflogsumm_ver}
 popd
 %endif
 %patch11 -p1 -b .ref-search-fix
+%patch12 -p1 -b .tlsv13
 
 for f in README_FILES/TLS_{LEGACY_,}README TLS_ACKNOWLEDGEMENTS; do
 	iconv -f iso8859-1 -t utf8 -o ${f}{_,} &&
@@ -719,6 +721,10 @@ exit 0
 %endif
 
 %changelog
+* Tue Jan 26 2021 Jan Zerdik <jzerdik@redhat.com> - 2:3.3.1-12.1
+- Backported support for disabling of TLSv1.3
+  Resolves: rhbz#1919233
+
 * Mon Dec 16 2019 Jaroslav Škarvada <jskarvad@redhat.com> - 2:3.3.1-12
 - Fixed DNS resolver to use ref_search instead of ref_query
   Resolves: rhbz#1723950
