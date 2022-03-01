@@ -49,7 +49,7 @@
 Name: postfix
 Summary: Postfix Mail Transport Agent
 Version: 3.5.9
-Release: 15%{?dist}
+Release: 18%{?dist}
 Epoch: 2
 URL: http://www.postfix.org
 License: (IBM and GPLv2+) or (EPL-2.0 and GPLv2+)
@@ -62,7 +62,10 @@ Requires(preun): %{_sbindir}/alternatives
 Requires(preun): systemd
 Requires(postun): systemd
 # Required by /usr/libexec/postfix/postfix-script
-Requires: diffutils, findutils
+Requires: diffutils
+Requires: findutils
+# for restorecon
+Requires: policycoreutils
 Provides: MTA smtpd smtpdaemon server(smtp)
 
 Source0: ftp://ftp.porcupine.org/mirrors/postfix-release/official/%{name}-%{version}.tar.gz
@@ -100,6 +103,9 @@ Patch11: postfix-3.4.4-chroot-example-fix.patch
 Patch12: postfix-3.5.9-glibc-234-build-fix.patch
 # rhbz#1978901, sent upstream
 Patch13: postfix-3.5.9-whitespace-name-fix.patch
+Patch14: pflogsumm-1.1.5-syslog-name-underscore-fix.patch
+# rhbz#1938847, backported from upstream
+Patch15: postfix-3.5.9-coverity-fix.patch
 
 # Optional patches - set the appropriate environment variables to include
 #                    them when building the package/spec file
@@ -252,6 +258,8 @@ popd
 %patch11 -p1 -b .chroot-example-fix
 %patch12 -p1 -b .glibc-234-build-fix
 %patch13 -p1 -b .whitespace-name-fix
+%patch14 -p1 -b .pflogsumm-1.1.5-syslog-name-underscore-fix
+%patch15 -p1 -b .coverity-fix
 
 for f in README_FILES/TLS_{LEGACY_,}README TLS_ACKNOWLEDGEMENTS; do
 	iconv -f iso8859-1 -t utf8 -o ${f}{_,} &&
@@ -795,6 +803,18 @@ fi
 %endif
 
 %changelog
+* Tue Feb 22 2022 Jaroslav Škarvada <jskarvad@redhat.com> - 2:3.5.9-18
+- Added SELinux workound for systemd service to work after 'postfix start'
+  Resolves: rhbz#2055915
+
+* Tue Feb 15 2022 Jaroslav Škarvada <jskarvad@redhat.com> - 2:3.5.9-17
+- Fixed problem in the dict_inline found by coverity
+  Resolves: rhbz#1938847
+
+* Fri Jan 28 2022 Jaroslav Škarvada <jskarvad@redhat.com> - 2:3.5.9-16
+- Fixed pflogsumm to allow underscores in the syslog_name
+  Resolves: rhbz#2043059
+
 * Tue Aug 10 2021 Mohan Boddu <mboddu@redhat.com> - 2:3.5.9-15
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
